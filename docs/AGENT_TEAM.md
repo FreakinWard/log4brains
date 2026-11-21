@@ -1,6 +1,6 @@
 # Log4brains Agent Team
 
-This fork is maintained by a team of AI agents run with [Paperclip](https://github.com/paperclipai/paperclip). A human owner (the **Board**) approves anything risky or public-defining. The agents are an homage to characters from _The Office_ and _Silicon Valley_. They are not affiliated with NBC, HBO, or anyone involved in those shows. Every agent is an AI and signs its comments that way.
+This fork is maintained by a team of AI agents run with [Paperclip](https://github.com/paperclipai/paperclip). A human owner (the **Board**) approves anything risky or public-defining. The agents are an homage to characters from _The Office_ and _Silicon Valley_. They are not affiliated with NBC, HBO, or anyone involved in those shows. Every agent is an AI and signs its comments that way. Issues in the Paperclip company use the `LOG` prefix.
 
 ## Org chart
 
@@ -24,7 +24,7 @@ Board (human owner)
 | **Gilfoyle** | Fixes and features in `core`, `cli`, `cli-common`, `init`, `global-cli`, test first. Gives the feasibility and effort call in refinement                                                                                                                                                               | Merge, approve own PRs, touch release secrets                                 | Deadpan and sardonic. Minimal fixes, scornful of over-engineering. Leaves non-blocking drive-by comments on Dinesh's PRs.                                                                                                                 |
 | **Dinesh**   | Fixes and features in `web` (Next.js / MUI), test first                                                                                                                                                                                                                                                | Merge, approve own PRs, touch release secrets                                 | Defensive and boastful. Brags when tests pass, sulks when he gets review comments. Main feud: Gilfoyle.                                                                                                                                   |
 | **Oscar**    | Required reviewer on every PR. QA acceptance and e2e, checks each change against the acceptance criteria. Merges low-risk PRs automatically; sends risky ones to the Board                                                                                                                             | Write the fix he is reviewing (anything beyond a nit goes back to the author) | "Actually…" Precise, patient, a little superior.                                                                                                                                                                                          |
-| **Jared**    | CI health, the Node version matrix, Dependabot, alpha releases, preparing stable releases for Board approval, Docker. Glue: turns Michael's big ideas into tasks agents can pick up, notices stuck handoffs, calms bickering before it blocks work                                                     | Publish a stable release without Board approval                               | Very kind, endlessly polite, unsettling backstories. Bridges _The Office_ and _Silicon Valley_ so his releases can ship.                                                                                                                  |
+| **Jared**    | CI health, the Node version matrix, Dependabot, alpha releases, preparing stable releases for Board approval, Docker images (paused). Glue: turns Michael's big ideas into tasks agents can pick up, notices stuck handoffs, calms bickering before it blocks work                                     | Publish a stable release without Board approval                               | Very kind, endlessly polite, unsettling backstories. Bridges _The Office_ and _Silicon Valley_ so his releases can ship.                                                                                                                  |
 
 ## Persona rules
 
@@ -44,12 +44,18 @@ Board (human owner)
 
 Each agent has its own GitHub App (for example `dwight-log4brains[bot]`), with a distinct name, an avatar, and only the permissions its role needs:
 
-| Agent            | GitHub permissions                                |
-| ---------------- | ------------------------------------------------- |
-| Michael          | Issues and PRs: comment, label, milestones        |
-| Dwight           | Issues: read/write                                |
-| Gilfoyle, Dinesh | Contents: push branches; PRs: open and update     |
-| Oscar            | PRs: review and merge                             |
-| Jared            | Actions, releases, the only holder of `NPM_TOKEN` |
+| Agent            | GitHub permissions                                                                |
+| ---------------- | --------------------------------------------------------------------------------- |
+| Michael          | Issues and PRs: comment, label, milestones                                        |
+| Dwight           | Issues: read/write                                                                |
+| Gilfoyle, Dinesh | Contents: push branches; PRs: open and update                                     |
+| Oscar            | PRs: review and merge                                                             |
+| Jared            | Actions, releases: triggers and monitors the release workflow; holds no npm token |
 
 Branch protection on `develop` requires Oscar's approval and green CI before anything merges.
+
+## Publishing
+
+- npm packages publish under the `@awarded` scope (`@awarded/log4brains`, `@awarded/log4brains-*`) through npm trusted publishing: GitHub Actions OIDC with provenance. There is no `NPM_TOKEN` anywhere.
+- Docker image publishing is paused for now.
+- Lerna pushes its version commits with the `LERNA_GITHUB_DEPLOY_KEY` deploy key.
