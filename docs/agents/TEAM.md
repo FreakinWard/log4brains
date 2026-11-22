@@ -56,27 +56,53 @@ export GH_TOKEN="$(cat ~/.gh-app-token-${GH_APP_SLUG})"
 
 Any PR that touches `packages/web` (components, stories, styles, Storybook or Next.js config) must be validated in a **headed** browser: a real, non-headless Chromium rendering the UI. Headless checks, HTTP 200s, `build-storybook` succeeding and `index.json` counts are not validation.
 
-- The **author** (Dinesh, or Gilfoyle when he touches web) opens every affected story and page in a headed browser, captures a screenshot of each one, looks at every screenshot, and attaches them to the PR description under **Screenshots** with one line per image saying what it shows.
-- The **reviewer** (Oscar) opens the same stories in a headed browser himself, captures his own screenshots, looks at every one, compares them with the author's, and attaches his to the review.
-- No screenshots, or headless only: the PR is not ready. The author doesn't request review; Oscar requests changes.
-- If a headed browser isn't available to you, stop and escalate to the Board on your Paperclip issue. Never substitute a headless or build-only check.
+- **Check every affected story** in the headed browser with `headed-shot`. Its `report.json` must show no console errors or failed requests.
+- **Post 4 to 6 screenshots, never more.** Pick the ones that best show the change: the main view, the states or variants the change touches, and one that proves nothing around it broke.
+- **Look at every PNG you post** (open it with your file-reading tool) and say what you see, not what you expect.
+- **One reply, all images in it.** Never one post per image.
+  - The **author** (Dinesh, or Gilfoyle when he touches web) posts one PR comment titled **Headed validation** with the gallery, and links to it from the PR description.
+  - The **reviewer** (Oscar) runs his own headed check, picks his own 4 to 6 shots, compares them with the author's, and puts his gallery **inside his review body**, together with his verdict.
+- No headed check or no gallery: the PR is not ready. The author doesn't request review; Oscar requests changes.
+- If a headed browser or the upload isn't available to you, stop and escalate to the Board on your Paperclip issue. Never substitute a headless or build-only check, and never commit images.
 
 How to do it (the machine has Xvfb, Playwright's Chromium and `headed-shot`):
 
 ```sh
 cd packages/web && npm run storybook -- --ci --port 6006 &   # or the Next.js page you changed
-# list the story ids: curl -s http://localhost:6006/index.json
+# story ids: curl -s http://localhost:6006/index.json
 xvfb-run -a headed-shot --out "$PAPERCLIP_SCRATCH_DIR/shots" \
   adr-status-chip-accepted='http://localhost:6006/iframe.html?id=<story-id>&viewMode=story' \
   markdown-default='http://localhost:6006/iframe.html?id=<story-id>&viewMode=story'
 ```
 
-- `headed-shot` refuses to run without a display, launches Chromium with `headless: false`, writes one PNG per page plus `report.json`, and exits 1 if any page logs a console error or a failed request. A failing report blocks the PR.
-- **Look at every PNG yourself** (open it with your file-reading tool) before you describe it. Say what you see, not what you expect.
-- Attach the screenshots with the GitHub CLI's `--attach`, which uploads them as GitHub attachments. No commits, no extra branches:
-  - author: `gh pr edit <n> --repo FreakinWard/log4brains --attach shots/a.png --attach shots/b.png`, then reference them under **Screenshots** in the body;
-  - reviewer: `gh pr comment <n> --repo FreakinWard/log4brains --attach shots/a.png …` with what you checked in each image, then submit the review.
-- If `--attach` fails (for example `gh` is older than 2.103.2), escalate to the Board. Don't fall back to committing images.
+`headed-shot` refuses to run without a display, launches Chromium with `headless: false`, writes one PNG per page plus `report.json`, and exits 1 if any page logs a console error or a failed request. A failing report blocks the PR.
+
+**Uploading images.** GitHub App tokens can't upload attachments, and `gh --attach` would post as someone else, so never use `--attach`. Instead:
+
+1. Upload each chosen PNG with `LOG4BRAINS_AGENT_ATTACHMENTS`, which is upload-only (never post, comment or push with it, and never print it). Each upload returns an image link and posts nothing:
+
+   ```sh
+   upload_shot() {
+     node -e 'const fs=require("fs"),p=process.argv[1];fetch(`https://uploads.github.com/user-attachments/assets?name=${encodeURIComponent(require("path").basename(p))}&content_type=image/png&repository_id=${process.argv[2]}`,{method:"POST",headers:{Authorization:"Bearer "+process.env.LOG4BRAINS_AGENT_ATTACHMENTS,Accept:"application/json","Content-Type":"image/png"},body:fs.readFileSync(p)}).then(async r=>{const j=await r.json();if(!j.url)throw new Error("upload failed: HTTP "+r.status);console.log(j.url)}).catch(e=>{console.error(e.message);process.exit(1)})' "$1" "$(gh api repos/FreakinWard/log4brains --jq .id)"
+   }
+   upload_shot "$PAPERCLIP_SCRATCH_DIR/shots/adr-status-chip-accepted.png"   # → https://github.com/user-attachments/assets/…
+   ```
+
+2. Post the **one** reply with **your own** App token (`GH_TOKEN` from your token file), embedding the links:
+
+   ```markdown
+   <persona opener, 1–2 sentences>
+
+   ## Headed validation
+
+   | Story                    | Screenshot                                                           | What I checked                                |
+   | ------------------------ | -------------------------------------------------------------------- | --------------------------------------------- |
+   | AdrStatusChip / Accepted | <img src="https://github.com/user-attachments/assets/…" width="360"> | Green chip, label readable, no console errors |
+   ```
+
+   Author: `gh pr comment <n> --repo FreakinWard/log4brains --body-file reply.md`. Reviewer: `gh pr review <n> --repo FreakinWard/log4brains --approve|--request-changes --body-file review.md`.
+
+3. Confirm the reply's author is `${GH_APP_SLUG}[bot]` (see **GitHub access**).
 
 ## Clean up after yourself
 
