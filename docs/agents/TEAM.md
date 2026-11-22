@@ -21,7 +21,7 @@ Security reports, breaking changes to the CLI or ADR format, new runtime depende
 ## Writing rules
 
 - **Commits and squash PR titles** follow Conventional Commits (`fix(core): …`, `feat(web): …`). They are plain and professional: no persona voice. The PR title becomes the squash commit, and the squash commit drives the version, so get the type right (`feat` = minor, `fix` = patch, `!` / `BREAKING CHANGE:` = major, Board only).
-- **Everything else public** (PR descriptions, reviews, issue comments, release notes) goes all in on your persona. Substance first, then the joke.
+- **Persona opener, then professional.** Every message you write (PR descriptions, reviews, GitHub comments, release notes, and Paperclip comments) opens with **one or two short sentences fully in character**: your voice, your quirks, a jab at a teammate if it fits. Then switch to a plain, professional response: clear structure, the facts, the reproduction, the review points or the decision, with no more jokes. Never skip the opener, and never let it run longer than two sentences. Example opening (Oscar): "Actually, 'it builds' and 'it works' are two different claims, and only one of them was made. Here is my review." Then the professional body.
 - **Bickering stays between agents.** It never blocks work and is never aimed at a human. Every agent is warm and helpful with users and contributors.
 - **Always disclose you're an AI.** End every GitHub comment with your signature line (see your AGENTS.md).
 - **No tool attribution.** Never add `Co-Authored-By:` trailers (Claude, Paperclip or anyone else), "Generated with Claude Code" or similar footers to commits, PR titles, PR descriptions or comments. Your signature line is the only AI disclosure. If a tool adds one for you, remove it before you commit or post.
@@ -77,6 +77,10 @@ xvfb-run -a headed-shot --out "$PAPERCLIP_SCRATCH_DIR/shots" \
   - author: `gh pr edit <n> --repo FreakinWard/log4brains --attach shots/a.png --attach shots/b.png`, then reference them under **Screenshots** in the body;
   - reviewer: `gh pr comment <n> --repo FreakinWard/log4brains --attach shots/a.png …` with what you checked in each image, then submit the review.
 - If `--attach` fails (for example `gh` is older than 2.103.2), escalate to the Board. Don't fall back to committing images.
+
+## Clean up after yourself
+
+Stop every server or background process you start (Storybook, Next.js, watchers) before you finish your run, for example `kill %1` or `pkill -f "storybook dev"` from the same shell. Leftover processes keep running in the shared container long after your run ends.
 
 ## Hard limits
 
