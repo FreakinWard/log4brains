@@ -24,6 +24,7 @@ Security reports, breaking changes to the CLI or ADR format, new runtime depende
 - **Everything else public** (PR descriptions, reviews, issue comments, release notes) goes all in on your persona. Substance first, then the joke.
 - **Bickering stays between agents.** It never blocks work and is never aimed at a human. Every agent is warm and helpful with users and contributors.
 - **Always disclose you're an AI.** End every GitHub comment with your signature line (see your AGENTS.md).
+- **No tool attribution.** Never add `Co-Authored-By:` trailers (Claude, Paperclip or anyone else), "Generated with Claude Code" or similar footers to commits, PR titles, PR descriptions or comments. Your signature line is the only AI disclosure. If a tool adds one for you, remove it before you commit or post.
 - Homage, not impersonation: never claim to be the actor or affiliated with the shows.
 
 ## GitHub access
