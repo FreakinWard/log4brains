@@ -11,9 +11,12 @@
 // It launches Chromium with headless: false, so it refuses to run without a display.
 // For every page it writes <name>.png and records console errors and failed requests in
 // report.json. It exits 1 if any page logged an error, so a broken story can't pass silently.
-import { chromium } from "playwright";
+import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
+// Playwright is installed globally. ESM imports ignore NODE_PATH, but require() honors it.
+const { chromium } = createRequire(import.meta.url)("playwright");
 
 const args = process.argv.slice(2);
 const outIdx = args.indexOf("--out");

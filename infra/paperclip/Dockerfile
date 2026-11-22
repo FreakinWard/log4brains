@@ -36,6 +36,7 @@ RUN set -eux; \
 COPY headed-shot.mjs /usr/local/bin/headed-shot
 RUN chmod 755 /usr/local/bin/headed-shot \
     && gh --version \
-    && xvfb-run -a node -e 'require("playwright").chromium.launch({headless:false}).then(b=>b.close())'
+    && xvfb-run -a headed-shot --out /tmp/headed-check 'probe=data:text/html,<h1>headed ok</h1>' \
+    && rm -rf /tmp/headed-check
 
 # The stock image's entrypoint and command stay unchanged (it starts as root and drops to the node user).
