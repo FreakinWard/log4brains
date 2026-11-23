@@ -61,7 +61,7 @@ Any PR that touches `packages/web` (components, stories, styles, Storybook or Ne
 - **Look at every PNG you post** (open it with your file-reading tool) and say what you see, not what you expect.
 - **One reply, all images in it.** Never one post per image.
   - The **author** (Dinesh, or Gilfoyle when he touches web) posts one PR comment titled **Headed validation** with the gallery, and links to it from the PR description.
-  - The **reviewer** (Oscar) runs his own headed check, picks his own 4 to 6 shots, compares them with the author's, and puts his gallery **inside his review body**, together with his verdict.
+  - The **reviewer** (Oscar) runs his own headed check, picks his own 4 to 6 shots, compares them with the author's, and puts his gallery **inside his review body**, together with his verdict. Oscar does this on **every PR that changes behavior**, not only web PRs: for core, CLI and init changes he screenshots a fixture project built with the PR's packages (see `oscar.md`).
 - No headed check or no gallery: the PR is not ready. The author doesn't request review; Oscar requests changes.
 - If a headed browser or the upload isn't available to you, stop and escalate to the Board on your Paperclip issue. Never substitute a headless or build-only check, and never commit images.
 
