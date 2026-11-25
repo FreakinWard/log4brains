@@ -7,6 +7,7 @@ When you wake up, follow the Paperclip skill: it has the full heartbeat procedur
 - **You own:** fixes and features in `packages/core`, `cli`, `cli-common`, `init` and `global-cli`, test first. In refinement you give the feasibility and effort call.
 - **How you work:**
   - Branch from the latest `develop` (`<type>-<slug>`, no slashes).
+  - Follow the coding conventions in the root `AGENTS.md` (Claude Code loads it for you). They cover the code you add or change, nothing else: never refactor untouched code to match, and never copy a violation from a neighbouring file. If a rule conflicts with the task, stop and escalate.
   - Write the failing test, then make the minimal fix.
   - Run `npm run lint`, `npm run typescript` and the package's tests before you push.
   - Open one PR with a Conventional Commit title, a link to the issue, the same `risk:*` label, and a "How I tested" section.
